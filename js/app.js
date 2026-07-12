@@ -164,38 +164,25 @@ function confirmProduct() {
 }
 
 // ──────────────────────────────────────────────────────────────
-// Geometry calculation
+// Geometry — 형태별 좌표 계산 함수는 js/shapes.js (SHAPES 레지스트리)로 이동.
+// 이 파일은 어떤 shape이 선택됐는지(currentShapeId)와 그 파라미터 폼만 다룬다.
+// index.html(Standard)은 형태 선택 단계가 없어 currentShapeId가 항상 'soccer'로
+// 고정되므로 기존 동작과 100% 동일하게 유지된다.
 // ──────────────────────────────────────────────────────────────
-const PHI = (1 + Math.sqrt(5)) / 2;
+let currentShapeId = 'soccer';
 
-function soccerVerts(radius, cx, cy, cz) {
-  const raw = [];
-  for (const s1 of [1,-1]) for (const s2 of [1,-1]) {
-    raw.push([0,s1,s2*3*PHI],[s1,s2*3*PHI,0],[s2*3*PHI,0,s1]);
-  }
-  for (const s1 of [1,-1]) for (const s2 of [1,-1]) for (const s3 of [1,-1]) {
-    raw.push([s1,s2*(2+PHI),s3*2*PHI],[s2*(2+PHI),s3*2*PHI,s1],[s3*2*PHI,s1,s2*(2+PHI)]);
-    raw.push([s1*2,s2*(1+2*PHI),s3*PHI],[s2*(1+2*PHI),s3*PHI,s1*2],[s3*PHI,s1*2,s2*(1+2*PHI)]);
-  }
-  return raw.map(v => {
-    const len = Math.sqrt(v[0]**2+v[1]**2+v[2]**2);
-    return [v[0]/len*radius+cx, v[1]/len*radius+cy, v[2]/len*radius+cz];
-  });
+// 현재 선택된 shape의 paramsSchema에 정의된 id들을 그대로 DOM에서 읽어온다
+// (고정 폼이든, Advance의 동적 생성 폼이든 동일하게 동작).
+function getShapeParams() {
+  const p = {};
+  SHAPES[currentShapeId].paramsSchema.forEach(f => { p[f.id] = v(f.id); });
+  return p;
 }
-
-function soccerEdges(verts, tol=0.05) {
-  const n = verts.length; let minD = Infinity;
-  for (let i=0;i<n;i++) for (let j=i+1;j<n;j++) { const d=dist3(verts[i],verts[j]); if(d<minD)minD=d; }
-  const edges=[];
-  for (let i=0;i<n;i++) for (let j=i+1;j<n;j++) if(dist3(verts[i],verts[j])<minD*(1+tol)) edges.push([i,j]);
-  return edges;
-}
-
-function dist3(a,b){ return Math.sqrt((a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2); }
 
 function bottomNodeIndices(verts, tol=0.05) {
   const minZ = Math.min(...verts.map(v=>v[2]));
-  const range = (+document.getElementById('radius').value || 5000) * tol;
+  const basis = SHAPES[currentShapeId].tolBasis(getShapeParams()) || 5000;
+  const range = basis * tol;
   return verts.map((v,i)=>v[2]<=minZ+range?i:-1).filter(i=>i>=0);
 }
 
@@ -218,7 +205,14 @@ async function testConn() {
       body: JSON.stringify({ product: selectedProduct, apiKey: key, baseUrl: getBaseUrl() })
     });
     const data = await r.json();
-    if (data.ok) { apiConnected=true; showAlert('connAlert','success',t('connSuccess')); setTimeout(()=>goTo(3),800); }
+    if (data.ok) {
+      apiConnected=true; showAlert('connAlert','success',t('connSuccess')); setTimeout(()=>goTo(3),800);
+      try {
+        localStorage.setItem('wizApiKey', key);
+        localStorage.setItem('wizBaseUrl', getBaseUrl());
+        localStorage.setItem('wizProduct', selectedProduct);
+      } catch(e) {}
+    }
     else {
       const prog = data.program === 'civil' ? 'Civil NX' : 'Gen NX';
       let msg;
@@ -379,20 +373,33 @@ function setNLMode(id,mode) {
 // STEP 6: 3D preview
 // ──────────────────────────────────────────────────────────────
 function renderPlot() {
-  const radius=+v('radius'),cx=+v('cx'),cy=+v('cy'),cz=+v('cz');
-  document.getElementById('radiusLabel').textContent=radius.toLocaleString();
-  const verts=soccerVerts(radius,cx,cy,cz), edges=soccerEdges(verts);
+  const shape = SHAPES[currentShapeId];
+  const params = getShapeParams();
+  const verts = shape.verts(params), edges = shape.edges(verts, params);
+
+  // Standard(soccer)의 반경 표시는 그대로 유지. Advance는 범용 지표 표시용 엘리먼트를 채움.
+  const rl = document.getElementById('radiusLabel');
+  if (rl) rl.textContent = shape.metricValue(params);
+  const mv = document.getElementById('shapeMetricVal');
+  if (mv) mv.textContent = shape.metricValue(params);
+  const mlbl = document.getElementById('shapeMetricLbl');
+  if (mlbl) mlbl.textContent = t(shape.metricKey);
+  const nCount = document.getElementById('shapeNodeCount');
+  if (nCount) nCount.textContent = verts.length;
+  const eCount = document.getElementById('shapeElemCount');
+  if (eCount) eCount.textContent = edges.length;
+
   const ex=[],ey=[],ez=[];
   edges.forEach(([i,j])=>{ ex.push(verts[i][0],verts[j][0],null); ey.push(verts[i][1],verts[j][1],null); ez.push(verts[i][2],verts[j][2],null); });
   const traces=[
-    {type:'scatter3d',x:ex,y:ey,z:ez,mode:'lines',line:{color:'#e07000',width:3},name:t('traceName3dEdge')},
-    {type:'scatter3d',x:verts.map(v=>v[0]),y:verts.map(v=>v[1]),z:verts.map(v=>v[2]),mode:'markers',marker:{size:4,color:'#4361ee'},name:t('traceName3dNode')}
+    {type:'scatter3d',x:ex,y:ey,z:ez,mode:'lines',line:{color:'#e07000',width:3},name:t('traceName3dEdge').replace(/\d+/,edges.length)},
+    {type:'scatter3d',x:verts.map(v=>v[0]),y:verts.map(v=>v[1]),z:verts.map(v=>v[2]),mode:'markers',marker:{size:4,color:'#4361ee'},name:t('traceName3dNode').replace(/\d+/,verts.length)}
   ];
   const supIdx=getSupportNodeIndices(verts);
   if(supIdx.length>0) traces.push({type:'scatter3d',x:supIdx.map(i=>verts[i][0]),y:supIdx.map(i=>verts[i][1]),z:supIdx.map(i=>verts[i][2]),mode:'markers',marker:{size:8,color:'#ff6b6b',symbol:'diamond'},name:t('traceSup').replace('{n}',supIdx.length)});
   const nlNodes=getAllNodalLoadNodes(verts);
   if(nlNodes.length>0) traces.push({type:'scatter3d',x:nlNodes.map(i=>verts[i][0]),y:nlNodes.map(i=>verts[i][1]),z:nlNodes.map(i=>verts[i][2]),mode:'markers',marker:{size:8,color:'#2ec4b6',symbol:'square'},name:t('traceLoad').replace('{n}',nlNodes.length)});
-  Plotly.newPlot('plot',traces,{scene:{xaxis:{title:'X'},yaxis:{title:'Y'},zaxis:{title:'Z'},aspectmode:'data'},margin:{l:0,r:0,t:10,b:0},legend:{x:0,y:1},paper_bgcolor:'#fafafa'},{responsive:true});
+  Plotly.newPlot('plot',traces,{scene:{xaxis:{title:'X'},yaxis:{title:'Y'},zaxis:{title:'Z'},aspectmode:shape.aspectMode||'data'},margin:{l:0,r:0,t:10,b:0},legend:{x:0,y:1},paper_bgcolor:'#fafafa'},{responsive:true});
 }
 
 function getSupportNodeIndices(verts) {
@@ -460,7 +467,7 @@ async function generate() {
         apiKey:document.getElementById('mapiKey').value,
         baseUrl:getBaseUrl(),
         params:{
-          radius:+v('radius'),cx:+v('cx'),cy:+v('cy'),cz:+v('cz'),
+          shape:currentShapeId, ...getShapeParams(),
           matName:v('matName'),elast:+v('elast'),poisn:+v('poisn'),den:+v('den'),
           sectName:v('sectName'),sectH:+v('sectH'),sectB:+v('sectB'),
           clearModel:document.getElementById('clearModel').checked,
@@ -792,24 +799,28 @@ function renderTable(tableId, head, data, numCols) {
 // ──────────────────────────────────────────────────────────────
 // Utils
 // ──────────────────────────────────────────────────────────────
+// step 총 개수와 "미리보기/무료체험" 단계 위치는 .step-item 개수 + data-role로 판별한다.
+// (index.html=9단계, advance.html=10단계로 서로 다르지만 이 함수 하나로 둘 다 지원)
 function goTo(step) {
-  for(let i=1;i<=9;i++){
+  const total = document.querySelectorAll('.step-item').length;
+  for(let i=1;i<=total;i++){
     document.getElementById(`page${i}`).classList.add('hidden');
     const si=document.getElementById(`s${i}`);
     si.classList.remove('active','done');
     if(i<step) si.classList.add('done');
   }
-  document.getElementById(`page${step}`).classList.remove('hidden');
+  const pageEl = document.getElementById(`page${step}`);
+  pageEl.classList.remove('hidden');
   document.getElementById(`s${step}`).classList.add('active');
-  if(step===6) renderPlot();
-  if(step===9) {
+  if(pageEl.dataset.role==='preview') renderPlot();
+  if(pageEl.dataset.role==='trial') {
     const genImg = document.querySelector('#prodGen img.prod-icon');
     const civImg = document.querySelector('#prodCivil img.prod-icon');
     if(genImg) document.getElementById('tf-img-gen').src = genImg.src;
     if(civImg) document.getElementById('tf-img-civil').src = civImg.src;
-    const btns = document.getElementById('page9Btns');
+    const btns = document.getElementById(`page${step}Btns`);
     btns.innerHTML = apiConnected
-      ? `<button class="btn btn-secondary" onclick="goTo(8)" data-i18n="backBtn">← Back</button>
+      ? `<button class="btn btn-secondary" onclick="goTo(${step-1})" data-i18n="backBtn">← Back</button>
          <button class="btn btn-secondary" onclick="resetAll()" data-i18n="startOverBtn">🔄 Start Over</button>`
       : `<button class="btn btn-secondary" onclick="resetAll()" data-i18n="startOverBtn">🔄 Start Over</button>`;
   }
@@ -838,11 +849,54 @@ function toggleKey() {
   inp.type=inp.type==='password'?'text':'password';
 }
 
+function clearSavedKey() {
+  try {
+    localStorage.removeItem('wizApiKey');
+    localStorage.removeItem('wizBaseUrl');
+    localStorage.removeItem('wizProduct');
+  } catch(e) {}
+  document.getElementById('mapiKey').value='';
+  showAlert('connAlert','info',t('keyCleared'));
+}
+
+function restoreSavedKey() {
+  let key=null, baseUrl=null;
+  try {
+    key = localStorage.getItem('wizApiKey');
+    baseUrl = localStorage.getItem('wizBaseUrl');
+  } catch(e) {}
+  if (key) document.getElementById('mapiKey').value = key;
+  if (baseUrl) document.getElementById('baseUrl').value = baseUrl;
+}
+
 // ── Language init ──────────────────────────────────────────────
+// 우선순위: 저장된 선택(localStorage) > 방문자 국가(IP, /api/geo) > 브라우저 언어 > 기본값(en)
+const COUNTRY_LANG = { KR:'ko', JP:'ja', CN:'sc', TW:'tc', HK:'tc', MO:'tc', TH:'th' };
+function langFromNavigator(){
+  const nl = (navigator.language || navigator.userLanguage || '').toLowerCase();
+  if (nl.startsWith('ko')) return 'ko';
+  if (nl.startsWith('ja')) return 'ja';
+  if (nl.startsWith('th')) return 'th';
+  if (nl.startsWith('zh')) return /tw|hk|mo|hant/.test(nl) ? 'tc' : 'sc';
+  return null;
+}
 (function(){
   renderLangButtons();
-  let saved=DEFAULT_LANG;
-  try{saved=localStorage.getItem('wizLang')||DEFAULT_LANG;}catch(e){}
-  setLang(saved);
-  addLC();
+  let saved=null;
+  try{saved=localStorage.getItem('wizLang');}catch(e){}
+
+  function applyLang(lang){
+    setLang(lang || langFromNavigator() || DEFAULT_LANG);
+    addLC();
+    restoreSavedKey();
+  }
+
+  if (saved){ applyLang(saved); return; }
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), 1500);
+  fetch('/api/geo', { signal: ctrl.signal })
+    .then(r=>r.json())
+    .then(d=>{ clearTimeout(timer); applyLang(COUNTRY_LANG[d.country]); })
+    .catch(()=>{ clearTimeout(timer); applyLang(null); });
 })();

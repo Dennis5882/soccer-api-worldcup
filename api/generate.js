@@ -4,6 +4,7 @@ const MIDAS_BASE = {
 };
 
 // ── Geometry ────────────────────────────────────────────────────
+// (Standard=soccer가 기본값이라 params.shape 미지정 시 기존과 100% 동일하게 동작)
 const PHI = (1 + Math.sqrt(5)) / 2;
 
 function soccerVerts(radius, cx, cy, cz) {
@@ -39,9 +40,70 @@ function soccerEdges(verts, tol=0.05) {
   return edges;
 }
 
-function bottomNodeIndices(verts, radius, tol=0.05) {
+// 거더교 (선형 보 — 교각 + 데크). numSpans개 경간, mm 단위.
+function girderVerts(spanLength, numSpans, pierHeight) {
+  const verts = [];
+  const numPiers = numSpans + 1;
+  for (let i = 0; i < numPiers; i++) {
+    const x = i * spanLength;
+    verts.push([x, 0, 0]);
+    verts.push([x, 0, pierHeight]);
+  }
+  return verts;
+}
+function girderEdges(numSpans) {
+  const edges = [];
+  const numPiers = numSpans + 1;
+  for (let i = 0; i < numPiers; i++) {
+    const base = i * 2, top = i * 2 + 1;
+    edges.push([base, top]);
+    if (i < numPiers - 1) edges.push([top, top + 2]);
+  }
+  return edges;
+}
+
+// 가로등 (기둥 + 캔틸레버 암). mm 단위.
+function poleArmVerts(poleHeight, armLength, armHeight) {
+  return [
+    [0, 0, 0],
+    [0, 0, armHeight],
+    [0, 0, poleHeight],
+    [armLength, 0, armHeight],
+  ];
+}
+function poleArmEdges() {
+  return [[0, 1], [1, 2], [1, 3]];
+}
+
+// shape id -> { build(params) => {verts,edges}, tolBasis(params) }
+// tolBasis = "최하단 절점" 판정에 쓰는 z-오차 허용 범위의 기준값 (형태별로 의미가 다름)
+const SHAPE_GENERATORS = {
+  soccer: {
+    build(p) {
+      const verts = soccerVerts(+p.radius, +p.cx, +p.cy, +p.cz);
+      return { verts, edges: soccerEdges(verts) };
+    },
+    tolBasis(p) { return +p.radius; },
+  },
+  girder: {
+    build(p) {
+      const verts = girderVerts(+p.spanLength, +p.numSpans, +p.pierHeight);
+      return { verts, edges: girderEdges(+p.numSpans) };
+    },
+    tolBasis(p) { return +p.pierHeight; },
+  },
+  streetlight: {
+    build(p) {
+      const verts = poleArmVerts(+p.poleHeight, +p.armLength, +p.armHeight);
+      return { verts, edges: poleArmEdges() };
+    },
+    tolBasis(p) { return +p.poleHeight; },
+  },
+};
+
+function bottomNodeIndices(verts, toleranceBasis, tol=0.05) {
   const minZ  = Math.min(...verts.map(v => v[2]));
-  const range = radius * tol;
+  const range = toleranceBasis * tol;
   return verts.map((v,i) => v[2] <= minZ+range ? i : -1).filter(i => i >= 0);
 }
 
@@ -79,15 +141,17 @@ module.exports = async function handler(req, res) {
 
   try {
     const {
-      radius, cx, cy, cz,
+      shape = 'soccer',
       matName, elast, poisn, den,
       sectName, sectH, sectB,
       clearModel, nodeMode, manualNodes, constraint,
       loadCases = []
     } = params;
 
-    const verts = soccerVerts(+radius, +cx, +cy, +cz);
-    const edges = soccerEdges(verts);
+    const shapeGen = SHAPE_GENERATORS[shape];
+    if (!shapeGen) return res.status(400).json({ ok: false, error: `Unknown shape: ${shape}` });
+    const { verts, edges } = shapeGen.build(params);
+    const tolBasis = shapeGen.tolBasis(params);
 
     // Clear existing model
     // 항목별 DELETE(8회) 대신 doc/new 1회로 문서 전체를 초기화.
@@ -139,7 +203,7 @@ module.exports = async function handler(req, res) {
 
     // Boundary conditions
     const supIdx = nodeMode === 'auto'
-      ? bottomNodeIndices(verts, +radius)
+      ? bottomNodeIndices(verts, tolBasis)
       : (manualNodes || '').split(',').map(s => parseInt(s.trim())-1).filter(i => i >= 0 && i < verts.length);
 
     if (supIdx.length > 0) {
@@ -172,7 +236,7 @@ module.exports = async function handler(req, res) {
       } else {
         let nlNodes;
         if      (lc.nlMode === 'all')    nlNodes = verts.map((_,i) => i);
-        else if (lc.nlMode === 'bottom') nlNodes = bottomNodeIndices(verts, +radius);
+        else if (lc.nlMode === 'bottom') nlNodes = bottomNodeIndices(verts, tolBasis);
         else    nlNodes = (lc.nlNodes||'').split(',').map(s => parseInt(s.trim())-1).filter(i => i >= 0 && i < verts.length);
 
         if (nlNodes.length > 0) {

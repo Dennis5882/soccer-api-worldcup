@@ -16,6 +16,7 @@
     <h1 data-i18n="headerH1">Experience the Latest MIDAS API Technology with the 2026 World Cup</h1>
     <div class="meta" data-i18n-html="headerMeta">Automated Truncated Icosahedron Structure Generation &nbsp;·&nbsp; Developer: Dennis &nbsp;·&nbsp; v2.1.0 (Updated 2026-06-27)</div>
   </div>
+  <a href="advance.html" style="align-self:center;margin-right:14px;font-size:.82rem;color:#c7d2fe;text-decoration:none;white-space:nowrap" data-i18n="navToAdvance">🔧 Advance Version →</a>
   <div class="lang-sw" id="langSw"><!-- 언어 버튼은 LANGS 설정 기반으로 자동 생성됨 --></div>
 </header>
 
@@ -125,6 +126,7 @@
     <div class="btn-row">
       <button class="btn btn-secondary" onclick="goTo(1)" data-i18n="backBtn">← Back</button>
       <button class="btn btn-secondary" onclick="toggleKey()" data-i18n="showHideKey">Show/Hide Key</button>
+      <button class="btn btn-secondary" onclick="clearSavedKey()" data-i18n="clearKeyBtn">Clear Saved Key</button>
       <button class="btn btn-primary"   onclick="testConn()" data-i18n="testConn">Test Connection →</button>
     </div>
   </div>
@@ -232,7 +234,7 @@
 </div>
 
 <!-- ══ STEP 6: 3D Preview ════════════════════════════════════════ -->
-<div id="page6" class="hidden">
+<div id="page6" class="hidden" data-role="preview">
   <div class="card">
     <h2 data-i18n="step6H2">🔍 3D Preview</h2>
     <div class="metrics">
@@ -373,7 +375,7 @@
 </div>
 
 <!-- ══ STEP 9: Free Trial ════════════════════════════════════ -->
-<div id="page9" class="hidden">
+<div id="page9" class="hidden" data-role="trial">
   <div class="trial-hero">
     <div class="trial-ball">⚽</div>
     <div class="trial-headline" data-i18n-html="step9Headline">Try MIDAS for Free<br>Right Now!</div>
@@ -459,6 +461,7 @@
 </div><!-- /three-col -->
 
 <script src="/js/strings.js"></script>
+<script src="/js/shapes.js"></script>
 <script src="/js/app.js"></script>
 </body>
 </html>
