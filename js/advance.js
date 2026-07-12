@@ -6,7 +6,7 @@
 let selectedShape = null;
 
 // Advance에 노출할 형태 목록
-const ADVANCE_SHAPE_IDS = ['soccer', 'girder', 'streetlight', 'pedbridge', 'billboard', 'stairs', 'windturbine'];
+const ADVANCE_SHAPE_IDS = ['soccer', 'girder', 'streetlight', 'pedbridge', 'billboard', 'stairs', 'windturbine', 'solar'];
 
 function renderShapeGrid() {
   const grid = document.getElementById('shapeGrid');

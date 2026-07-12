@@ -135,6 +135,23 @@ function stairsEdges(stepCount) {
   return edges;
 }
 
+// 태양광 패널 (경사 프레임 — 전면/후면 지지대 높이 차로 기울기 형성). mm 단위.
+function solarVerts(frontHeight, backHeight, panelWidth, panelDepth) {
+  return [
+    [0, 0, frontHeight],
+    [panelWidth, 0, frontHeight],
+    [0, panelDepth, backHeight],
+    [panelWidth, panelDepth, backHeight],
+    [0, 0, 0],
+    [panelWidth, 0, 0],
+    [0, panelDepth, 0],
+    [panelWidth, panelDepth, 0],
+  ];
+}
+function solarEdges() {
+  return [[0,1],[1,3],[3,2],[2,0], [0,4],[1,5],[2,6],[3,7]];
+}
+
 // 풍력발전기 (타워 + 허브 + 블레이드 3개). mm 단위.
 function windturbineVerts(towerHeight, bladeLength) {
   const hub = [0, 0, towerHeight];
@@ -200,6 +217,13 @@ const SHAPE_GENERATORS = {
       return { verts, edges: windturbineEdges() };
     },
     tolBasis(p) { return +p.towerHeight; },
+  },
+  solar: {
+    build(p) {
+      const verts = solarVerts(+p.frontHeight, +p.backHeight, +p.panelWidth, +p.panelDepth);
+      return { verts, edges: solarEdges() };
+    },
+    tolBasis(p) { return +p.frontHeight; },
   },
 };
 

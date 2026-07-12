@@ -129,6 +129,23 @@ function stairsEdges(stepCount) {
   return edges;
 }
 
+// ── 태양광 패널 (경사 프레임 — 전면/후면 지지대 높이 차로 기울기 형성) ──
+function solarVerts(frontHeight, backHeight, panelWidth, panelDepth) {
+  return [
+    [0, 0, frontHeight],              // 0 패널 전면-좌
+    [panelWidth, 0, frontHeight],     // 1 패널 전면-우
+    [0, panelDepth, backHeight],      // 2 패널 후면-좌
+    [panelWidth, panelDepth, backHeight], // 3 패널 후면-우
+    [0, 0, 0],                        // 4 전면-좌 기초
+    [panelWidth, 0, 0],               // 5 전면-우 기초
+    [0, panelDepth, 0],               // 6 후면-좌 기초
+    [panelWidth, panelDepth, 0],      // 7 후면-우 기초
+  ];
+}
+function solarEdges() {
+  return [[0,1],[1,3],[3,2],[2,0], [0,4],[1,5],[2,6],[3,7]];
+}
+
 // ── 풍력발전기 (타워 + 허브 + 블레이드 3개) ─────────────────────
 function windturbineVerts(towerHeight, bladeLength) {
   const hub = [0, 0, towerHeight];
@@ -236,5 +253,19 @@ const SHAPES = {
     edges(){ return windturbineEdges(); },
     tolBasis(p){ return +p.towerHeight; },
     metricValue(p){ return (+p.towerHeight || 0).toLocaleString(); },
+  },
+  solar: {
+    icon:'☀️', nameKey:'shapeSolarName', descKey:'shapeSolarDesc',
+    metricKey:'metricTotalHeight', aspectMode:'auto',
+    paramsSchema:[
+      { id:'frontHeight', labelKey:'lblFrontHeight', default:500, step:100 },
+      { id:'backHeight', labelKey:'lblBackHeight', default:1800, step:100 },
+      { id:'panelWidth', labelKey:'lblPanelWidth', default:3000, step:100 },
+      { id:'panelDepth', labelKey:'lblPanelDepth', default:2000, step:100 },
+    ],
+    verts(p){ return solarVerts(+p.frontHeight, +p.backHeight, +p.panelWidth, +p.panelDepth); },
+    edges(){ return solarEdges(); },
+    tolBasis(p){ return +p.frontHeight; },
+    metricValue(p){ return (+p.backHeight || 0).toLocaleString(); },
   },
 };
