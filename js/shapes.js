@@ -69,6 +69,80 @@ function poleArmEdges() {
   return [[0, 1], [1, 2], [1, 3]];
 }
 
+// ── 인도교 (보행자 트러스교 — 상/하현재 + 수직재 + 사재) ──────────
+function pedbridgeVerts(spanLength, numSpans, deckHeight) {
+  const panelsPerSpan = 2;
+  const totalPanels = numSpans * panelsPerSpan;
+  const panelLen = spanLength / panelsPerSpan;
+  const verts = [];
+  for (let i = 0; i <= totalPanels; i++) verts.push([i * panelLen, 0, 0]);            // 하현재
+  for (let i = 0; i <= totalPanels; i++) verts.push([i * panelLen, 0, deckHeight]);   // 상현재
+  return verts;
+}
+function pedbridgeEdges(numSpans) {
+  const panelsPerSpan = 2;
+  const totalPanels = numSpans * panelsPerSpan;
+  const n = totalPanels + 1;
+  const edges = [];
+  for (let i = 0; i < totalPanels; i++) edges.push([i, i + 1]);         // 하현재
+  for (let i = 0; i < totalPanels; i++) edges.push([n + i, n + i + 1]); // 상현재
+  for (let i = 0; i < n; i++) edges.push([i, n + i]);                   // 수직재
+  for (let i = 0; i < totalPanels; i++) {                               // 사재 (교대)
+    if (i % 2 === 0) edges.push([i, n + i + 1]);
+    else edges.push([i + 1, n + i]);
+  }
+  return edges;
+}
+
+// ── 광고판 (기둥 2개 + 상단 패널 프레임) ──────────────────────────
+function billboardVerts(postHeight, postSpacing, panelHeight) {
+  return [
+    [0, 0, 0],
+    [postSpacing, 0, 0],
+    [0, 0, postHeight],
+    [postSpacing, 0, postHeight],
+    [0, 0, postHeight + panelHeight],
+    [postSpacing, 0, postHeight + panelHeight],
+  ];
+}
+function billboardEdges() {
+  return [[0, 2], [1, 3], [2, 3], [2, 4], [3, 5], [4, 5]];
+}
+
+// ── 계단 (단 수만큼 반복되는 지그재그 스트링거) ────────────────────
+function stairsVerts(stepCount, stepWidth, stepHeight) {
+  const verts = [];
+  let x = 0, z = 0;
+  verts.push([x, 0, z]);
+  for (let i = 0; i < stepCount; i++) {
+    z += stepHeight;
+    verts.push([x, 0, z]);
+    x += stepWidth;
+    verts.push([x, 0, z]);
+  }
+  return verts;
+}
+function stairsEdges(stepCount) {
+  const edges = [];
+  const n = stepCount * 2 + 1;
+  for (let i = 0; i < n - 1; i++) edges.push([i, i + 1]);
+  return edges;
+}
+
+// ── 풍력발전기 (타워 + 허브 + 블레이드 3개) ─────────────────────
+function windturbineVerts(towerHeight, bladeLength) {
+  const hub = [0, 0, towerHeight];
+  const verts = [[0, 0, 0], hub];
+  for (let k = 0; k < 3; k++) {
+    const theta = Math.PI / 2 + k * (2 * Math.PI / 3);
+    verts.push([hub[0], hub[1] + bladeLength * Math.cos(theta), hub[2] + bladeLength * Math.sin(theta)]);
+  }
+  return verts;
+}
+function windturbineEdges() {
+  return [[0, 1], [1, 2], [1, 3], [1, 4]];
+}
+
 // ── SHAPES 레지스트리 ──────────────────────────────────────────
 // paramsSchema의 id는 실제 <input id="..."> 와 매칭된다 (고정 폼이든 동적 생성 폼이든).
 const SHAPES = {
@@ -111,5 +185,56 @@ const SHAPES = {
     edges(){ return poleArmEdges(); },
     tolBasis(p){ return +p.poleHeight; },
     metricValue(p){ return (+p.poleHeight || 0).toLocaleString(); },
+  },
+  pedbridge: {
+    icon:'🚶🌉', nameKey:'shapePedbridgeName', descKey:'shapePedbridgeDesc',
+    metricKey:'metricSpan', aspectMode:'auto',
+    paramsSchema:[
+      { id:'spanLength', labelKey:'lblSpanLength', default:8000, step:500 },
+      { id:'numSpans', labelKey:'lblNumSpans', default:2, step:1 },
+      { id:'deckHeight', labelKey:'lblDeckHeight', default:1500, step:100 },
+    ],
+    verts(p){ return pedbridgeVerts(+p.spanLength, +p.numSpans, +p.deckHeight); },
+    edges(verts,p){ return pedbridgeEdges(+p.numSpans); },
+    tolBasis(p){ return +p.deckHeight; },
+    metricValue(p){ return ((+p.spanLength||0) * (+p.numSpans||0)).toLocaleString(); },
+  },
+  billboard: {
+    icon:'🪧', nameKey:'shapeBillboardName', descKey:'shapeBillboardDesc',
+    metricKey:'metricTotalHeight', aspectMode:'auto',
+    paramsSchema:[
+      { id:'postHeight', labelKey:'lblPostHeight', default:6000, step:500 },
+      { id:'postSpacing', labelKey:'lblPostSpacing', default:4000, step:500 },
+      { id:'panelHeight', labelKey:'lblPanelHeight', default:3000, step:500 },
+    ],
+    verts(p){ return billboardVerts(+p.postHeight, +p.postSpacing, +p.panelHeight); },
+    edges(){ return billboardEdges(); },
+    tolBasis(p){ return +p.postHeight; },
+    metricValue(p){ return ((+p.postHeight||0) + (+p.panelHeight||0)).toLocaleString(); },
+  },
+  stairs: {
+    icon:'🪜', nameKey:'shapeStairsName', descKey:'shapeStairsDesc',
+    metricKey:'metricTotalHeight', aspectMode:'auto',
+    paramsSchema:[
+      { id:'stepCount', labelKey:'lblStepCount', default:10, step:1 },
+      { id:'stepWidth', labelKey:'lblStepWidth', default:300, step:50 },
+      { id:'stepHeight', labelKey:'lblStepHeight', default:180, step:10 },
+    ],
+    verts(p){ return stairsVerts(+p.stepCount, +p.stepWidth, +p.stepHeight); },
+    edges(verts,p){ return stairsEdges(+p.stepCount); },
+    tolBasis(p){ return +p.stepHeight; },
+    metricValue(p){ return ((+p.stepCount||0) * (+p.stepHeight||0)).toLocaleString(); },
+  },
+  windturbine: {
+    icon:'🌬️', nameKey:'shapeWindturbineName', descKey:'shapeWindturbineDesc',
+    metricKey:'metricTotalHeight', aspectMode:'auto',
+    paramsSchema:[
+      { id:'towerHeight', labelKey:'lblTowerHeight', default:15000, step:1000 },
+      { id:'bladeLength', labelKey:'lblBladeLength', default:6000, step:500 },
+    ],
+    verts(p){ return windturbineVerts(+p.towerHeight, +p.bladeLength); },
+    edges(){ return windturbineEdges(); },
+    tolBasis(p){ return +p.towerHeight; },
+    metricValue(p){ return (+p.towerHeight || 0).toLocaleString(); },
   },
 };

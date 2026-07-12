@@ -75,6 +75,80 @@ function poleArmEdges() {
   return [[0, 1], [1, 2], [1, 3]];
 }
 
+// 인도교 (보행자 트러스교 — 상/하현재 + 수직재 + 사재). mm 단위.
+function pedbridgeVerts(spanLength, numSpans, deckHeight) {
+  const panelsPerSpan = 2;
+  const totalPanels = numSpans * panelsPerSpan;
+  const panelLen = spanLength / panelsPerSpan;
+  const verts = [];
+  for (let i = 0; i <= totalPanels; i++) verts.push([i * panelLen, 0, 0]);
+  for (let i = 0; i <= totalPanels; i++) verts.push([i * panelLen, 0, deckHeight]);
+  return verts;
+}
+function pedbridgeEdges(numSpans) {
+  const panelsPerSpan = 2;
+  const totalPanels = numSpans * panelsPerSpan;
+  const n = totalPanels + 1;
+  const edges = [];
+  for (let i = 0; i < totalPanels; i++) edges.push([i, i + 1]);
+  for (let i = 0; i < totalPanels; i++) edges.push([n + i, n + i + 1]);
+  for (let i = 0; i < n; i++) edges.push([i, n + i]);
+  for (let i = 0; i < totalPanels; i++) {
+    if (i % 2 === 0) edges.push([i, n + i + 1]);
+    else edges.push([i + 1, n + i]);
+  }
+  return edges;
+}
+
+// 광고판 (기둥 2개 + 상단 패널 프레임). mm 단위.
+function billboardVerts(postHeight, postSpacing, panelHeight) {
+  return [
+    [0, 0, 0],
+    [postSpacing, 0, 0],
+    [0, 0, postHeight],
+    [postSpacing, 0, postHeight],
+    [0, 0, postHeight + panelHeight],
+    [postSpacing, 0, postHeight + panelHeight],
+  ];
+}
+function billboardEdges() {
+  return [[0, 2], [1, 3], [2, 3], [2, 4], [3, 5], [4, 5]];
+}
+
+// 계단 (단 수만큼 반복되는 지그재그 스트링거). mm 단위.
+function stairsVerts(stepCount, stepWidth, stepHeight) {
+  const verts = [];
+  let x = 0, z = 0;
+  verts.push([x, 0, z]);
+  for (let i = 0; i < stepCount; i++) {
+    z += stepHeight;
+    verts.push([x, 0, z]);
+    x += stepWidth;
+    verts.push([x, 0, z]);
+  }
+  return verts;
+}
+function stairsEdges(stepCount) {
+  const edges = [];
+  const n = stepCount * 2 + 1;
+  for (let i = 0; i < n - 1; i++) edges.push([i, i + 1]);
+  return edges;
+}
+
+// 풍력발전기 (타워 + 허브 + 블레이드 3개). mm 단위.
+function windturbineVerts(towerHeight, bladeLength) {
+  const hub = [0, 0, towerHeight];
+  const verts = [[0, 0, 0], hub];
+  for (let k = 0; k < 3; k++) {
+    const theta = Math.PI / 2 + k * (2 * Math.PI / 3);
+    verts.push([hub[0], hub[1] + bladeLength * Math.cos(theta), hub[2] + bladeLength * Math.sin(theta)]);
+  }
+  return verts;
+}
+function windturbineEdges() {
+  return [[0, 1], [1, 2], [1, 3], [1, 4]];
+}
+
 // shape id -> { build(params) => {verts,edges}, tolBasis(params) }
 // tolBasis = "최하단 절점" 판정에 쓰는 z-오차 허용 범위의 기준값 (형태별로 의미가 다름)
 const SHAPE_GENERATORS = {
@@ -98,6 +172,34 @@ const SHAPE_GENERATORS = {
       return { verts, edges: poleArmEdges() };
     },
     tolBasis(p) { return +p.poleHeight; },
+  },
+  pedbridge: {
+    build(p) {
+      const verts = pedbridgeVerts(+p.spanLength, +p.numSpans, +p.deckHeight);
+      return { verts, edges: pedbridgeEdges(+p.numSpans) };
+    },
+    tolBasis(p) { return +p.deckHeight; },
+  },
+  billboard: {
+    build(p) {
+      const verts = billboardVerts(+p.postHeight, +p.postSpacing, +p.panelHeight);
+      return { verts, edges: billboardEdges() };
+    },
+    tolBasis(p) { return +p.postHeight; },
+  },
+  stairs: {
+    build(p) {
+      const verts = stairsVerts(+p.stepCount, +p.stepWidth, +p.stepHeight);
+      return { verts, edges: stairsEdges(+p.stepCount) };
+    },
+    tolBasis(p) { return +p.stepHeight; },
+  },
+  windturbine: {
+    build(p) {
+      const verts = windturbineVerts(+p.towerHeight, +p.bladeLength);
+      return { verts, edges: windturbineEdges() };
+    },
+    tolBasis(p) { return +p.towerHeight; },
   },
 };
 
