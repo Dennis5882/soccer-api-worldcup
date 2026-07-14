@@ -2,7 +2,7 @@
 // 버전 관리 — 여기 2줄만 고치면 헤더의 모든 언어에 자동 반영됨.
 // (i18n 문자열의 {ver}/{date} 토큰을 setLang 에서 치환)
 // ──────────────────────────────────────────────────────────────
-const APP_VERSION = '2.2.4';      // 시맨틱 버전 (vMAJOR.MINOR.PATCH)
+const APP_VERSION = '2.2.5';      // 시맨틱 버전 (vMAJOR.MINOR.PATCH)
 const APP_UPDATED = '2026-07-14'; // 최신 업데이트 날짜
 function fillTokens(s){ return s.replace(/\{ver\}/g, APP_VERSION).replace(/\{date\}/g, APP_UPDATED); }
 
@@ -379,22 +379,19 @@ function setNLMode(id,mode) {
 // ──────────────────────────────────────────────────────────────
 // STEP 6: 3D preview
 // ──────────────────────────────────────────────────────────────
-function renderPlot() {
+function renderPlot(targetId='plot') {
   const shape = SHAPES[currentShapeId];
   const params = getShapeParams();
   const verts = shape.verts(params), edges = shape.edges(verts, params);
 
   // Standard(soccer)의 반경 표시는 그대로 유지. Advance는 범용 지표 표시용 엘리먼트를 채움.
+  // (STEP7 전용 id와 실시간 미리보기 패널(live-*) id를 모두 갱신 — 어느 쪽에서 호출되든 항상 최신 상태 유지)
   const rl = document.getElementById('radiusLabel');
   if (rl) rl.textContent = shape.metricValue(params);
-  const mv = document.getElementById('shapeMetricVal');
-  if (mv) mv.textContent = shape.metricValue(params);
-  const mlbl = document.getElementById('shapeMetricLbl');
-  if (mlbl) mlbl.textContent = t(shape.metricKey);
-  const nCount = document.getElementById('shapeNodeCount');
-  if (nCount) nCount.textContent = verts.length;
-  const eCount = document.getElementById('shapeElemCount');
-  if (eCount) eCount.textContent = edges.length;
+  ['shapeMetricVal','liveMetricVal'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent = shape.metricValue(params); });
+  ['shapeMetricLbl','liveMetricLbl'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent = t(shape.metricKey); });
+  ['shapeNodeCount','liveNodeCount'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent = verts.length; });
+  ['shapeElemCount','liveElemCount'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent = edges.length; });
 
   const ex=[],ey=[],ez=[];
   edges.forEach(([i,j])=>{ ex.push(verts[i][0],verts[j][0],null); ey.push(verts[i][1],verts[j][1],null); ez.push(verts[i][2],verts[j][2],null); });
@@ -406,7 +403,7 @@ function renderPlot() {
   if(supIdx.length>0) traces.push({type:'scatter3d',x:supIdx.map(i=>verts[i][0]),y:supIdx.map(i=>verts[i][1]),z:supIdx.map(i=>verts[i][2]),mode:'markers',marker:{size:8,color:'#ff6b6b',symbol:'diamond'},name:t('traceSup').replace('{n}',supIdx.length)});
   const nlNodes=getAllNodalLoadNodes(verts);
   if(nlNodes.length>0) traces.push({type:'scatter3d',x:nlNodes.map(i=>verts[i][0]),y:nlNodes.map(i=>verts[i][1]),z:nlNodes.map(i=>verts[i][2]),mode:'markers',marker:{size:8,color:'#2ec4b6',symbol:'square'},name:t('traceLoad').replace('{n}',nlNodes.length)});
-  Plotly.newPlot('plot',traces,{scene:{xaxis:{title:'X'},yaxis:{title:'Y'},zaxis:{title:'Z'},aspectmode:shape.aspectMode||'data'},margin:{l:0,r:0,t:10,b:0},legend:{x:0,y:1},paper_bgcolor:'#fafafa'},{responsive:true});
+  Plotly.newPlot(targetId,traces,{scene:{xaxis:{title:'X'},yaxis:{title:'Y'},zaxis:{title:'Z'},aspectmode:shape.aspectMode||'data'},margin:{l:0,r:0,t:10,b:0},legend:{x:0,y:1},paper_bgcolor:'#fafafa'},{responsive:true});
 }
 
 function getSupportNodeIndices(verts) {

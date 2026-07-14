@@ -149,7 +149,7 @@ ko:{
   lblFrontHeight:'전면 지지대 높이 (mm)',lblBackHeight:'후면 지지대 높이 (mm)',
   lblPanelWidth:'패널 폭 (mm)',lblPanelDepth:'패널 깊이 (mm)',
   metricSpan:'전체 길이 (mm)',metricHeight:'기둥 높이 (mm)',metricTotalHeight:'전체 높이 (mm)',
-  advParamsH2:'📐 파라미터',genBtnLblGeneric:'🏗️ 모델 생성 시작',
+  advParamsH2:'📐 파라미터',genBtnLblGeneric:'🏗️ 모델 생성 시작',livePreviewTitle:'🔍 실시간 미리보기',
   navToAdvance:'🔧 고급 버전 (Advance) →',navToStandard:'← 기본 버전 (Standard)',
 },
 en:{
@@ -297,7 +297,7 @@ en:{
   lblFrontHeight:'Front Support Height (mm)',lblBackHeight:'Rear Support Height (mm)',
   lblPanelWidth:'Panel Width (mm)',lblPanelDepth:'Panel Depth (mm)',
   metricSpan:'Total Length (mm)',metricHeight:'Pole Height (mm)',metricTotalHeight:'Total Height (mm)',
-  advParamsH2:'📐 Parameters',genBtnLblGeneric:'🏗️ Start Generating Model',
+  advParamsH2:'📐 Parameters',genBtnLblGeneric:'🏗️ Start Generating Model',livePreviewTitle:'🔍 Live Preview',
   navToAdvance:'🔧 Advance Version →',navToStandard:'← Standard Version',
 },
 tc:{
@@ -444,7 +444,7 @@ tc:{
   lblFrontHeight:'前支架高度 (mm)',lblBackHeight:'後支架高度 (mm)',
   lblPanelWidth:'面板寬度 (mm)',lblPanelDepth:'面板深度 (mm)',
   metricSpan:'總長度 (mm)',metricHeight:'立柱高度 (mm)',metricTotalHeight:'總高度 (mm)',
-  advParamsH2:'📐 參數設定',genBtnLblGeneric:'🏗️ 開始建立模型',
+  advParamsH2:'📐 參數設定',genBtnLblGeneric:'🏗️ 開始建立模型',livePreviewTitle:'🔍 即時預覽',
   navToAdvance:'🔧 進階版 (Advance) →',navToStandard:'← 標準版 (Standard)',
 },
 ja:{
@@ -591,7 +591,7 @@ ja:{
   lblFrontHeight:'前面支柱高さ (mm)',lblBackHeight:'背面支柱高さ (mm)',
   lblPanelWidth:'パネル幅 (mm)',lblPanelDepth:'パネル奥行き (mm)',
   metricSpan:'全長 (mm)',metricHeight:'支柱高さ (mm)',metricTotalHeight:'全高 (mm)',
-  advParamsH2:'📐 パラメータ',genBtnLblGeneric:'🏗️ モデル生成を開始',
+  advParamsH2:'📐 パラメータ',genBtnLblGeneric:'🏗️ モデル生成を開始',livePreviewTitle:'🔍 リアルタイムプレビュー',
   navToAdvance:'🔧 上級版 (Advance) →',navToStandard:'← 標準版 (Standard)',
 },
 sc:{
@@ -738,7 +738,7 @@ sc:{
   lblFrontHeight:'前支架高度 (mm)',lblBackHeight:'后支架高度 (mm)',
   lblPanelWidth:'面板宽度 (mm)',lblPanelDepth:'面板深度 (mm)',
   metricSpan:'总长度 (mm)',metricHeight:'立柱高度 (mm)',metricTotalHeight:'总高度 (mm)',
-  advParamsH2:'📐 参数设置',genBtnLblGeneric:'🏗️ 开始生成模型',
+  advParamsH2:'📐 参数设置',genBtnLblGeneric:'🏗️ 开始生成模型',livePreviewTitle:'🔍 实时预览',
   navToAdvance:'🔧 高级版 (Advance) →',navToStandard:'← 标准版 (Standard)',
 },
 th:{
@@ -885,7 +885,7 @@ th:{
   lblFrontHeight:'ความสูงขาหน้า (mm)',lblBackHeight:'ความสูงขาหลัง (mm)',
   lblPanelWidth:'ความกว้างแผง (mm)',lblPanelDepth:'ความลึกแผง (mm)',
   metricSpan:'ความยาวรวม (mm)',metricHeight:'ความสูงเสา (mm)',metricTotalHeight:'ความสูงรวม (mm)',
-  advParamsH2:'📐 พารามิเตอร์',genBtnLblGeneric:'🏗️ เริ่มสร้างโมเดล',
+  advParamsH2:'📐 พารามิเตอร์',genBtnLblGeneric:'🏗️ เริ่มสร้างโมเดล',livePreviewTitle:'🔍 ตัวอย่างแบบเรียลไทม์',
   navToAdvance:'🔧 เวอร์ชัน Advance →',navToStandard:'← เวอร์ชัน Standard',
 }
 };

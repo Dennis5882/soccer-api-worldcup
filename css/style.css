@@ -153,10 +153,16 @@ input:focus,select:focus{outline:none;border-color:#4361ee;box-shadow:0 0 0 3px 
 /* Intro banner — ad-style 2 panels */
 /* 3-column layout */
 .three-col{display:grid;grid-template-columns:260px 1fr 260px;gap:0;max-width:1460px;margin:0 auto;padding:16px 16px 0;align-items:start;min-width:800px}
+.three-col.two-col{grid-template-columns:260px 1fr}
+.three-col.with-live-preview{grid-template-columns:260px 1fr 320px}
 .col-left,.col-right{position:sticky;top:16px;max-height:calc(100vh - 80px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
 .col-left{padding-right:12px}
 .col-right{padding-left:12px}
 .col-center{min-width:0;overflow:hidden}
+.live-preview-card{position:sticky;top:16px}
+.live-preview-title{font-size:.92rem;font-weight:700;color:#333;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.live-preview-metric{font-size:.78rem;color:#666;text-align:center;margin-top:8px}
+.live-preview-metric b{color:#4361ee;font-size:.95rem}
 .col-center .steps{background:white;border-bottom:1px solid #e0e0e0;padding:0 10px;overflow-x:auto;display:flex}
 .col-center .container{max-width:none;margin:16px 0 0;padding:0}
 /* Free trial nudge banner */

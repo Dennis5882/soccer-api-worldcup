@@ -53,3 +53,50 @@ function renderGeomParamsForm() {
 }
 
 renderShapeGrid();
+
+// ════════════════════════════════════════════════════════════════
+// 실시간 3D 미리보기 — 파라미터/경계조건/하중(STEP 4~6) 동안 우측에
+// 계속 떠 있으면서, 값을 바꾸는 즉시 지오메트리를 다시 그린다.
+// ════════════════════════════════════════════════════════════════
+const LIVE_PREVIEW_STEPS = [4, 5, 6];
+let livePreviewTimer = null;
+
+function scheduleLivePreview() {
+  clearTimeout(livePreviewTimer);
+  livePreviewTimer = setTimeout(renderLivePreview, 150);
+}
+
+function renderLivePreview() {
+  const panel = document.getElementById('livePreviewPanel');
+  if (!panel || panel.classList.contains('hidden')) return;
+  renderPlot('livePlot');
+}
+
+function updateLivePreviewVisibility(step) {
+  const panel = document.getElementById('livePreviewPanel');
+  const container = document.getElementById('advanceThreeCol');
+  if (!panel || !container) return;
+  const show = LIVE_PREVIEW_STEPS.includes(step);
+  panel.classList.toggle('hidden', !show);
+  container.classList.toggle('with-live-preview', show);
+  container.classList.toggle('two-col', !show);
+  if (show) renderLivePreview();
+}
+
+// app.js의 goTo()는 Standard/Advance 공용이라 직접 손대지 않고, 여기서 감싸서
+// "단계 이동 시 실시간 미리보기 패널 표시 여부"만 Advance에 추가한다.
+const _advanceGoTo = goTo;
+goTo = function(step) {
+  _advanceGoTo(step);
+  updateLivePreviewVisibility(step);
+};
+
+// STEP 4(파라미터)/5(경계조건)/6(하중) 영역 안에서의 입력·클릭을 모두 감지해
+// 디바운스 후 실시간 미리보기를 다시 그린다 (동적 파라미터 폼, 지지조건 탭,
+// DOF 체크박스, 하중 케이스 추가/삭제/탭 전환 등 전부 포함).
+document.addEventListener('input', e => {
+  if (e.target.closest('#page4, #page5, #page6')) scheduleLivePreview();
+});
+document.addEventListener('click', e => {
+  if (e.target.closest('#page4, #page5, #page6')) scheduleLivePreview();
+});

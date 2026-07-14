@@ -20,7 +20,7 @@
   <div class="lang-sw" id="langSw"><!-- 언어 버튼은 LANGS 설정 기반으로 자동 생성됨 --></div>
 </header>
 
-<div class="three-col" style="grid-template-columns:260px 1fr">
+<div class="three-col two-col" id="advanceThreeCol">
   <aside class="col-left">
 <div class="ip-left">
       <div class="ip-eyebrow" data-i18n="sidebarEyebrow">MIDAS API Experience</div>
@@ -412,6 +412,18 @@
 </div>
 
   </div><!-- /col-center -->
+
+  <aside class="col-right hidden" id="livePreviewPanel">
+    <div class="card live-preview-card">
+      <div class="live-preview-title" data-i18n="livePreviewTitle">🔍 Live Preview</div>
+      <div id="livePlot" style="height:340px"></div>
+      <div class="live-preview-metric">
+        <b id="liveNodeCount">-</b> <span data-i18n="metricNodes">Nodes</span> &nbsp;·&nbsp;
+        <b id="liveElemCount">-</b> <span data-i18n="metricBeams">Beam Elements</span>
+      </div>
+      <div class="live-preview-metric"><b id="liveMetricVal">-</b> <span id="liveMetricLbl"></span></div>
+    </div>
+  </aside>
 </div>
 
 <script src="/js/strings.js"></script>
