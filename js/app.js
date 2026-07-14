@@ -2,7 +2,7 @@
 // 버전 관리 — 여기 2줄만 고치면 헤더의 모든 언어에 자동 반영됨.
 // (i18n 문자열의 {ver}/{date} 토큰을 setLang 에서 치환)
 // ──────────────────────────────────────────────────────────────
-const APP_VERSION = '2.2.5';      // 시맨틱 버전 (vMAJOR.MINOR.PATCH)
+const APP_VERSION = '2.2.6';      // 시맨틱 버전 (vMAJOR.MINOR.PATCH)
 const APP_UPDATED = '2026-07-14'; // 최신 업데이트 날짜
 function fillTokens(s){ return s.replace(/\{ver\}/g, APP_VERSION).replace(/\{date\}/g, APP_UPDATED); }
 

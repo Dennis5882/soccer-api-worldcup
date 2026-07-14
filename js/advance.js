@@ -100,3 +100,41 @@ document.addEventListener('input', e => {
 document.addEventListener('click', e => {
   if (e.target.closest('#page4, #page5, #page6')) scheduleLivePreview();
 });
+
+// ════════════════════════════════════════════════════════════════
+// API 사용 점수 (재미 요소) — 실제 API 호출 결과를 가로채서 집계한다.
+// 모델 생성: 서버가 돌려준 로그 한 줄당 +10점 (호출 1건 ≈ 로그 1줄).
+// 해석 실행: 성공 시 1회 실행 자체로 +100점.
+// ════════════════════════════════════════════════════════════════
+let apiScore = 0;
+
+function addApiScore(points) {
+  if (!points) return;
+  apiScore += points;
+  const el = document.getElementById('apiScoreValue');
+  if (!el) return;
+  el.textContent = apiScore.toLocaleString();
+  el.classList.remove('pop');
+  void el.offsetWidth; // 리플로우 강제 — 같은 애니메이션을 연속으로 재생하기 위함
+  el.classList.add('pop');
+}
+
+const _advanceFetch = window.fetch;
+window.fetch = function(url, opts) {
+  return _advanceFetch(url, opts).then(res => {
+    if (typeof url === 'string' && url.endsWith('/api/generate')) {
+      res.clone().json().then(data => { if (data?.logs) addApiScore(data.logs.length * 10); }).catch(()=>{});
+    } else if (typeof url === 'string' && url.endsWith('/api/analyze')) {
+      res.clone().json().then(data => { if (data?.ok) addApiScore(100); }).catch(()=>{});
+    }
+    return res;
+  });
+};
+
+const _advanceResetAll = resetAll;
+resetAll = function() {
+  _advanceResetAll();
+  apiScore = 0;
+  const el = document.getElementById('apiScoreValue');
+  if (el) el.textContent = '0';
+};
