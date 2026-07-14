@@ -150,7 +150,7 @@ ko:{
   lblPanelWidth:'패널 폭 (mm)',lblPanelDepth:'패널 깊이 (mm)',
   metricSpan:'전체 길이 (mm)',metricHeight:'기둥 높이 (mm)',metricTotalHeight:'전체 높이 (mm)',
   advParamsH2:'📐 파라미터',genBtnLblGeneric:'🏗️ 모델 생성 시작',livePreviewTitle:'🔍 실시간 미리보기',
-  apiScoreLabel:'API 사용 점수',
+  apiScoreLabel:'MIT TOKEN 사용 점수',
   navToAdvance:'🔧 고급 버전 (Advance) →',navToStandard:'← 기본 버전 (Standard)',
 },
 en:{
@@ -299,7 +299,7 @@ en:{
   lblPanelWidth:'Panel Width (mm)',lblPanelDepth:'Panel Depth (mm)',
   metricSpan:'Total Length (mm)',metricHeight:'Pole Height (mm)',metricTotalHeight:'Total Height (mm)',
   advParamsH2:'📐 Parameters',genBtnLblGeneric:'🏗️ Start Generating Model',livePreviewTitle:'🔍 Live Preview',
-  apiScoreLabel:'API Usage Score',
+  apiScoreLabel:'MIT TOKEN Usage Score',
   navToAdvance:'🔧 Advance Version →',navToStandard:'← Standard Version',
 },
 tc:{
@@ -447,7 +447,7 @@ tc:{
   lblPanelWidth:'面板寬度 (mm)',lblPanelDepth:'面板深度 (mm)',
   metricSpan:'總長度 (mm)',metricHeight:'立柱高度 (mm)',metricTotalHeight:'總高度 (mm)',
   advParamsH2:'📐 參數設定',genBtnLblGeneric:'🏗️ 開始建立模型',livePreviewTitle:'🔍 即時預覽',
-  apiScoreLabel:'API 使用分數',
+  apiScoreLabel:'MIT TOKEN 使用分數',
   navToAdvance:'🔧 進階版 (Advance) →',navToStandard:'← 標準版 (Standard)',
 },
 ja:{
@@ -595,7 +595,7 @@ ja:{
   lblPanelWidth:'パネル幅 (mm)',lblPanelDepth:'パネル奥行き (mm)',
   metricSpan:'全長 (mm)',metricHeight:'支柱高さ (mm)',metricTotalHeight:'全高 (mm)',
   advParamsH2:'📐 パラメータ',genBtnLblGeneric:'🏗️ モデル生成を開始',livePreviewTitle:'🔍 リアルタイムプレビュー',
-  apiScoreLabel:'API利用スコア',
+  apiScoreLabel:'MIT TOKEN利用スコア',
   navToAdvance:'🔧 上級版 (Advance) →',navToStandard:'← 標準版 (Standard)',
 },
 sc:{
@@ -743,7 +743,7 @@ sc:{
   lblPanelWidth:'面板宽度 (mm)',lblPanelDepth:'面板深度 (mm)',
   metricSpan:'总长度 (mm)',metricHeight:'立柱高度 (mm)',metricTotalHeight:'总高度 (mm)',
   advParamsH2:'📐 参数设置',genBtnLblGeneric:'🏗️ 开始生成模型',livePreviewTitle:'🔍 实时预览',
-  apiScoreLabel:'API 使用分数',
+  apiScoreLabel:'MIT TOKEN 使用分数',
   navToAdvance:'🔧 高级版 (Advance) →',navToStandard:'← 标准版 (Standard)',
 },
 th:{
@@ -891,7 +891,7 @@ th:{
   lblPanelWidth:'ความกว้างแผง (mm)',lblPanelDepth:'ความลึกแผง (mm)',
   metricSpan:'ความยาวรวม (mm)',metricHeight:'ความสูงเสา (mm)',metricTotalHeight:'ความสูงรวม (mm)',
   advParamsH2:'📐 พารามิเตอร์',genBtnLblGeneric:'🏗️ เริ่มสร้างโมเดล',livePreviewTitle:'🔍 ตัวอย่างแบบเรียลไทม์',
-  apiScoreLabel:'คะแนนการใช้ API',
+  apiScoreLabel:'คะแนนการใช้ MIT TOKEN',
   navToAdvance:'🔧 เวอร์ชัน Advance →',navToStandard:'← เวอร์ชัน Standard',
 }
 };
