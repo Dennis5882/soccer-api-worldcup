@@ -2,8 +2,8 @@
 // 버전 관리 — 여기 2줄만 고치면 헤더의 모든 언어에 자동 반영됨.
 // (i18n 문자열의 {ver}/{date} 토큰을 setLang 에서 치환)
 // ──────────────────────────────────────────────────────────────
-const APP_VERSION = '2.2.3';      // 시맨틱 버전 (vMAJOR.MINOR.PATCH)
-const APP_UPDATED = '2026-07-12'; // 최신 업데이트 날짜
+const APP_VERSION = '2.2.4';      // 시맨틱 버전 (vMAJOR.MINOR.PATCH)
+const APP_UPDATED = '2026-07-14'; // 최신 업데이트 날짜
 function fillTokens(s){ return s.replace(/\{ver\}/g, APP_VERSION).replace(/\{date\}/g, APP_UPDATED); }
 
 // ──────────────────────────────────────────────────────────────
@@ -214,11 +214,18 @@ async function testConn() {
       } catch(e) {}
     }
     else {
-      const prog = data.program === 'civil' ? 'Civil NX' : 'Gen NX';
+      const selProdName = selectedProduct === 'civil' ? 'Civil NX' : 'Gen NX';
       let msg;
-      if (data.code === 'disconnected') msg = t('connDisconnected').replace('{prog}', prog);
-      else if (data.code === 'mismatch') msg = t('connMismatch').replace('{key}', prog).replace('{sel}', selectedProduct === 'civil' ? 'Civil NX' : 'Gen NX');
-      else msg = t('connFail').replace('{status}', data.error || `HTTP ${data.httpStatus||'?'}${data.status?` (${data.status})`:''}`);
+      if (data.code === 'disconnected') {
+        // '연결 안 됨'은 항상 "선택한 제품이 안 열려있다"는 뜻 — data.program은
+        // 연결 끊긴 상태에서 비어있는 경우가 있어 여기 쓰면 안 됨(항상 Gen NX로 오표시되는 버그 원인).
+        msg = t('connDisconnected').replace('{prog}', selProdName);
+      } else if (data.code === 'mismatch') {
+        const keyProdName = data.program === 'civil' ? 'Civil NX' : 'Gen NX';
+        msg = t('connMismatch').replace('{key}', keyProdName).replace('{sel}', selProdName);
+      } else {
+        msg = t('connFail').replace('{status}', data.error || `HTTP ${data.httpStatus||'?'}${data.status?` (${data.status})`:''}`);
+      }
       showAlert('connAlert','error', msg);
     }
   } catch(e) { showAlert('connAlert','error',t('connError').replace('{msg}',e.message)); }
