@@ -1,5 +1,36 @@
 {
   "name": "midas-soccer-backend",
   "version": "1.0.0",
-  "private": true
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "electron": "electron .",
+    "dist:win": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.midasit.soccerapiworldcup",
+    "productName": "MIDAS Soccer API World Cup",
+    "files": [
+      "electron/**",
+      "server.js",
+      "api/**",
+      "css/**",
+      "js/**",
+      "index.html",
+      "advance.html",
+      "package.json",
+      "!node_modules/electron/**",
+      "!node_modules/electron-builder/**"
+    ],
+    "win": {
+      "target": "nsis"
+    }
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "electron": "^43.3.0",
+    "electron-builder": "^26.15.3"
+  }
 }
