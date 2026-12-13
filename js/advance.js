@@ -48,7 +48,7 @@ function renderGeomParamsForm() {
   wrap.innerHTML = shape.paramsSchema.map(f => `
     <div class="form-group">
       <label>${t(f.labelKey)}</label>
-      <input id="${f.id}" type="number" value="${f.default}" step="${f.step || 1}">
+      <input id="${f.id}" type="number" value="${f.default}" step="${f.step || 1}"${f.min != null ? ` min="${f.min}"` : ''}${f.max != null ? ` max="${f.max}"` : ''}>
     </div>`).join('');
 }
 
@@ -103,7 +103,7 @@ document.addEventListener('click', e => {
 
 // ════════════════════════════════════════════════════════════════
 // API 사용 점수 (재미 요소) — 실제 API 호출 결과를 가로채서 집계한다.
-// 모델 생성: 서버가 돌려준 로그 한 줄당 +10점 (호출 1건 ≈ 로그 1줄).
+// 모델 생성: 서버가 돌려준 성공/진행 로그 한 줄당 +10점 (호출 1건 ≈ 로그 1줄, 실패 로그는 제외).
 // 해석 실행: 성공 시 1회 실행 자체로 +100점.
 // ════════════════════════════════════════════════════════════════
 let apiScore = 0;
@@ -123,7 +123,7 @@ const _advanceFetch = window.fetch;
 window.fetch = function(url, opts) {
   return _advanceFetch(url, opts).then(res => {
     if (typeof url === 'string' && url.endsWith('/api/generate')) {
-      res.clone().json().then(data => { if (data?.logs) addApiScore(data.logs.length * 10); }).catch(()=>{});
+      res.clone().json().then(data => { if (data?.logs) addApiScore(data.logs.filter(l => l.type !== 'err').length * 10); }).catch(()=>{});
     } else if (typeof url === 'string' && url.endsWith('/api/analyze')) {
       res.clone().json().then(data => { if (data?.ok) addApiScore(100); }).catch(()=>{});
     }

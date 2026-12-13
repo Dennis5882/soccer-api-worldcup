@@ -182,7 +182,7 @@ const SHAPES = {
     metricKey:'metricSpan', aspectMode:'auto',
     paramsSchema:[
       { id:'spanLength', labelKey:'lblSpanLength', default:20000, step:1000 },
-      { id:'numSpans', labelKey:'lblNumSpans', default:4, step:1 },
+      { id:'numSpans', labelKey:'lblNumSpans', default:4, step:1, min:1, max:50 },
       { id:'pierHeight', labelKey:'lblPierHeight', default:6000, step:500 },
     ],
     verts(p){ return girderVerts(+p.spanLength, +p.numSpans, +p.pierHeight); },
@@ -208,7 +208,7 @@ const SHAPES = {
     metricKey:'metricSpan', aspectMode:'auto',
     paramsSchema:[
       { id:'spanLength', labelKey:'lblSpanLength', default:8000, step:500 },
-      { id:'numSpans', labelKey:'lblNumSpans', default:2, step:1 },
+      { id:'numSpans', labelKey:'lblNumSpans', default:2, step:1, min:1, max:50 },
       { id:'deckHeight', labelKey:'lblDeckHeight', default:1500, step:100 },
     ],
     verts(p){ return pedbridgeVerts(+p.spanLength, +p.numSpans, +p.deckHeight); },
@@ -233,7 +233,7 @@ const SHAPES = {
     icon:'🪜', nameKey:'shapeStairsName', descKey:'shapeStairsDesc',
     metricKey:'metricTotalHeight', aspectMode:'auto',
     paramsSchema:[
-      { id:'stepCount', labelKey:'lblStepCount', default:10, step:1 },
+      { id:'stepCount', labelKey:'lblStepCount', default:10, step:1, min:1, max:100 },
       { id:'stepWidth', labelKey:'lblStepWidth', default:300, step:50 },
       { id:'stepHeight', labelKey:'lblStepHeight', default:180, step:10 },
     ],

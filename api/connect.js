@@ -1,18 +1,9 @@
-const MIDAS_BASE = {
-  gen:   'https://moa-engineers.midasit.com:443/gen',
-  civil: 'https://moa-engineers.midasit.com:443/civil'
-};
+const { resolveBase, setCors } = require('./_midas');
 
 // 연결 검증은 product 접두어를 뗀 루트의 /mapikey/verify (GET) 가 정석.
 // (story/MAPI_FINDINGS.md 라이브 검증 결과 — keyVerified:true 가 성공 기준)
 function mapiRoot(base) {
   return base.replace(/\/(gen|civil)\/?$/i, '');
-}
-
-function setCors(res) {
-  res.setHeader('Access-Control-Allow-Origin',  '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 }
 
 module.exports = async function handler(req, res) {
@@ -21,9 +12,10 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'POST')   return res.status(405).end();
 
   const { product, apiKey, baseUrl } = req.body || {};
-  const base = (baseUrl || '').trim().replace(/\/$/, '') || MIDAS_BASE[product];
   const key = (apiKey || '').trim();
-  if (!base || !key) return res.status(400).json({ ok: false, error: 'Missing product or apiKey' });
+  if (!key) return res.status(400).json({ ok: false, error: 'Missing apiKey' });
+  const { base, error, code } = resolveBase(product, baseUrl);
+  if (!base) return res.status(400).json({ ok: false, code, error });
 
   try {
     const r = await fetch(`${mapiRoot(base)}/mapikey/verify`, { headers: { 'MAPI-Key': key } });

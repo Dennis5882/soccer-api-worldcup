@@ -1,5 +1,5 @@
-// Electron 앱에서 사용하는 로컬 Express 서버.
-// api/*.js는 Vercel 서버리스 핸들러(req,res) 형태 그대로라 별도 어댑터 없이 마운트한다.
+// Local Express server used by the Electron app.
+// api/*.js are Vercel-style (req, res) handlers, so they mount here without an adapter.
 const express = require('express');
 const path = require('path');
 
@@ -11,7 +11,12 @@ const geo = require('./api/geo');
 function createServer() {
   const app = express();
   app.use(express.json({ limit: '10mb' }));
-  app.use(express.static(__dirname));
+
+  // Serve only the app's own front-end files, not the whole project folder.
+  app.use('/css', express.static(path.join(__dirname, 'css')));
+  app.use('/js', express.static(path.join(__dirname, 'js')));
+  app.get(['/', '/index.html'], (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+  app.get('/advance.html', (req, res) => res.sendFile(path.join(__dirname, 'advance.html')));
 
   app.all('/api/connect', connect);
   app.all('/api/generate', generate);

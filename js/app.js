@@ -2,8 +2,8 @@
 // 버전 관리 — 여기 2줄만 고치면 헤더의 모든 언어에 자동 반영됨.
 // (i18n 문자열의 {ver}/{date} 토큰을 setLang 에서 치환)
 // ──────────────────────────────────────────────────────────────
-const APP_VERSION = '2.2.7';      // 시맨틱 버전 (vMAJOR.MINOR.PATCH)
-const APP_UPDATED = '2026-07-14'; // 최신 업데이트 날짜
+const APP_VERSION = '2.2.8';      // 시맨틱 버전 (vMAJOR.MINOR.PATCH)
+const APP_UPDATED = '2026-12-13'; // 최신 업데이트 날짜
 function fillTokens(s){ return s.replace(/\{ver\}/g, APP_VERSION).replace(/\{date\}/g, APP_UPDATED); }
 
 // ──────────────────────────────────────────────────────────────
@@ -175,7 +175,13 @@ let currentShapeId = 'soccer';
 // (고정 폼이든, Advance의 동적 생성 폼이든 동일하게 동작).
 function getShapeParams() {
   const p = {};
-  SHAPES[currentShapeId].paramsSchema.forEach(f => { p[f.id] = v(f.id); });
+  // min/max가 정의된 개수형 파라미터는 범위로 잘라서 사용 (큰 값 입력 시 미리보기 멈춤·서버 거부 방지)
+  SHAPES[currentShapeId].paramsSchema.forEach(f => {
+    let val = v(f.id);
+    if (val !== '' && f.max != null && +val > f.max) val = String(f.max);
+    if (val !== '' && f.min != null && +val < f.min) val = String(f.min);
+    p[f.id] = val;
+  });
   return p;
 }
 
@@ -220,6 +226,8 @@ async function testConn() {
         // '연결 안 됨'은 항상 "선택한 제품이 안 열려있다"는 뜻 — data.program은
         // 연결 끊긴 상태에서 비어있는 경우가 있어 여기 쓰면 안 됨(항상 Gen NX로 오표시되는 버그 원인).
         msg = t('connDisconnected').replace('{prog}', selProdName);
+      } else if (data.code === 'baseurl') {
+        msg = t('connBadBaseUrl');
       } else if (data.code === 'mismatch') {
         const keyProdName = data.program === 'civil' ? 'Civil NX' : 'Gen NX';
         msg = t('connMismatch').replace('{key}', keyProdName).replace('{sel}', selProdName);
@@ -284,10 +292,14 @@ function getConstraintLabel() {
   return t('supCustLabel')+['Dx','Dy','Dz','Rx','Ry','Rz'].filter((_,i)=>s[i]==='1').join(', ');
 }
 
+function escHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
 function updateSupPreview() {
   document.getElementById('supPreview').innerHTML =
     `${t('sumSupLabel')}${getConstraintLabel()}<br>`+
-    `${t('sumNodeLabel')} ${nodeMode==='auto'?t('sumNodeAuto'):t('sumNodeManual')+document.getElementById('manualNodes').value}`;
+    `${t('sumNodeLabel')} ${nodeMode==='auto'?t('sumNodeAuto'):t('sumNodeManual')+escHtml(document.getElementById('manualNodes').value)}`;
 }
 
 document.addEventListener('change', e=>{ if(e.target.closest('#dofPanel')) updateSupPreview(); });
@@ -485,6 +497,8 @@ async function generate() {
     if(data.logs) data.logs.forEach(({msg,type})=>log(msg,type||'ok'));
     setProgress(100,t('logDone'));
     if(data.ok) {
+      // 해석은 "실제로 모델에 만든" 하중 케이스 이름으로 조회해야 하므로 생성 시점 목록을 보관
+      generatedLCNames = loadCases.length>0 ? loadCases.map(lc=>lc.name+'(ST)') : null;
       document.getElementById('fitNotice').classList.remove('hidden');
       document.getElementById('toAnalBtn').disabled=false;
     }
@@ -497,6 +511,7 @@ async function generate() {
 // STEP 8: Analysis & Results
 // ──────────────────────────────────────────────────────────────
 let analysisData = { react:null, disp:null, force:null, stress:null };
+let generatedLCNames = null; // 마지막 모델 생성 때 보낸 LC 이름 (생성 후 UI에서 이름을 바꿔도 이 목록으로 해석 결과 조회)
 let resultLCList = [];
 let currentResultTab = 'react';
 
@@ -535,7 +550,7 @@ async function runAnalysis() {
   alog(t('alogRunning'),'info');
 
   try {
-    const lcNames=getActiveLCNames();
+    const lcNames=generatedLCNames||getActiveLCNames();
     const r=await fetch(`${BACKEND_URL}/api/analyze`,{
       method:'POST', headers:{'Content-Type':'application/json'},
       body:JSON.stringify({
@@ -841,6 +856,7 @@ function resetAll() {
   document.getElementById('analysisLog').innerHTML=`<span style="color:#f8c94f">${t('alogInit')}</span>`; document.getElementById('analysisLog').dataset.initial='1';
   setBadge('wait');
   analysisData={react:null,disp:null,force:null,stress:null};
+  generatedLCNames=null;
   selectedProduct=null;
   apiConnected=false;
   document.getElementById('prodGen').classList.remove('selected');

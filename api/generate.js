@@ -1,7 +1,4 @@
-const MIDAS_BASE = {
-  gen:   'https://moa-engineers.midasit.com:443/gen',
-  civil: 'https://moa-engineers.midasit.com:443/civil'
-};
+const { resolveBase, setCors, midasFetch } = require('./_midas');
 
 // ── Geometry ────────────────────────────────────────────────────
 // (Standard=soccer가 기본값이라 params.shape 미지정 시 기존과 100% 동일하게 동작)
@@ -234,22 +231,33 @@ function bottomNodeIndices(verts, toleranceBasis, tol=0.05) {
 }
 
 // ── MIDAS API helper ────────────────────────────────────────────
-async function midas(base, key, method, ep, body) {
-  // ep 앞에 '/'가 있으면 절대경로(예: /doc/new), 없으면 db 테이블(/db/<ep>)
-  const url = ep.startsWith('/') ? `${base}${ep}` : `${base}/db/${ep}`;
-  const res = await fetch(url, {
-    method,
-    headers: { 'MAPI-Key': key, 'Content-Type': 'application/json' },
-    body: body ? JSON.stringify(body) : undefined
-  });
-  return res.json();
+// ep 앞에 '/'가 있으면 절대경로(예: /doc/new), 없으면 db 테이블(/db/<ep>)
+const midas = (base, key, method, ep, body) =>
+  midasFetch(base, key, method, ep.startsWith('/') ? ep : `/db/${ep}`, body);
+
+// ── Input limits ────────────────────────────────────────────────
+// 개수형 파라미터 상한 — 큰 값이 오면 함수 메모리 폭주 + MIDAS로 대량 노드 전송이 되므로 차단.
+// (js/shapes.js paramsSchema의 min/max와 같은 값 유지)
+const COUNT_LIMITS = { numSpans: 50, stepCount: 100 };
+const MAX_NODES = 2000;
+
+function validateShapeParams(p) {
+  for (const [k, max] of Object.entries(COUNT_LIMITS)) {
+    if (!(k in p)) continue;
+    const n = Number(p[k]);
+    if (!Number.isInteger(n) || n < 1 || n > max) return `${k} must be an integer between 1 and ${max} (got ${p[k]})`;
+  }
+  return null;
 }
 
-// ── CORS ────────────────────────────────────────────────────────
-function setCors(res) {
-  res.setHeader('Access-Control-Allow-Origin',  '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+function validateGeometry(verts) {
+  if (verts.length > MAX_NODES) return `Too many nodes (${verts.length} > ${MAX_NODES})`;
+  if (verts.some(v => v.some(c => !Number.isFinite(c)))) return 'Invalid geometry parameters (non-numeric value)';
+  return null;
+}
+
+function fail(res, status, msg) {
+  return res.status(status).json({ ok: false, error: msg, logs: [{ msg: `Error: ${msg}`, type: 'err' }] });
 }
 
 // ── Handler ─────────────────────────────────────────────────────
@@ -259,8 +267,9 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'POST')   return res.status(405).end();
 
   const { product, apiKey, params, baseUrl } = req.body || {};
-  const base = (baseUrl || '').trim().replace(/\/$/, '') || MIDAS_BASE[product];
-  if (!base || !apiKey || !params) return res.status(400).json({ ok: false, error: 'Missing fields' });
+  if (!apiKey || !params) return fail(res, 400, 'Missing fields');
+  const { base, error } = resolveBase(product, baseUrl);
+  if (!base) return fail(res, 400, error);
 
   const logs = [];
   const log  = (msg, type='ok') => logs.push({ msg, type });
@@ -275,8 +284,12 @@ module.exports = async function handler(req, res) {
     } = params;
 
     const shapeGen = SHAPE_GENERATORS[shape];
-    if (!shapeGen) return res.status(400).json({ ok: false, error: `Unknown shape: ${shape}` });
+    if (!shapeGen) return fail(res, 400, `Unknown shape: ${shape}`);
+    const paramErr = validateShapeParams(params);
+    if (paramErr) return fail(res, 400, paramErr);
     const { verts, edges } = shapeGen.build(params);
+    const geomErr = validateGeometry(verts);
+    if (geomErr) return fail(res, 400, geomErr);
     const tolBasis = shapeGen.tolBasis(params);
 
     // Clear existing model

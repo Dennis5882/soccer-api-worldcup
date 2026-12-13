@@ -1,31 +1,7 @@
-const MIDAS_BASE = {
-  gen:   'https://moa-engineers.midasit.com:443/gen',
-  civil: 'https://moa-engineers.midasit.com:443/civil'
-};
+const { resolveBase, setCors, midasFetch } = require('./_midas');
 
-async function midasDb(base, key, method, ep, body) {
-  const res = await fetch(`${base}/db/${ep}`, {
-    method,
-    headers: { 'MAPI-Key': key, 'Content-Type': 'application/json' },
-    body: body ? JSON.stringify(body) : undefined
-  });
-  return res.json();
-}
-
-async function midasRaw(base, key, method, path, body) {
-  const res = await fetch(`${base}${path}`, {
-    method,
-    headers: { 'MAPI-Key': key, 'Content-Type': 'application/json' },
-    body: body ? JSON.stringify(body) : undefined
-  });
-  return res.json();
-}
-
-function setCors(res) {
-  res.setHeader('Access-Control-Allow-Origin',  '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-}
+const midasDb  = (base, key, method, ep, body)   => midasFetch(base, key, method, `/db/${ep}`, body);
+const midasRaw = (base, key, method, path, body) => midasFetch(base, key, method, path, body);
 
 module.exports = async function handler(req, res) {
   setCors(res);
@@ -33,8 +9,11 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'POST')   return res.status(405).end();
 
   const { product, apiKey, lcNames, baseUrl } = req.body || {};
-  const base = (baseUrl || '').trim().replace(/\/$/, '') || MIDAS_BASE[product];
-  if (!base || !apiKey || !lcNames) return res.status(400).json({ ok: false, error: 'Missing fields' });
+  if (!apiKey || !Array.isArray(lcNames) || lcNames.length === 0) {
+    return res.status(400).json({ ok: false, error: 'Missing fields', logs: [{ msg: 'Error: Missing fields', type: 'err' }] });
+  }
+  const { base, error } = resolveBase(product, baseUrl);
+  if (!base) return res.status(400).json({ ok: false, error, logs: [{ msg: `Error: ${error}`, type: 'err' }] });
 
   const logs = [];
   const log  = (msg, type='ok') => logs.push({ msg, type });

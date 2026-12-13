@@ -1,0 +1,4 @@
+# Electron-only files: not part of the Vercel deployment
+electron/
+server.js
+dist/
