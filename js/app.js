@@ -2,8 +2,8 @@
 // 버전 관리 — 여기 2줄만 고치면 헤더의 모든 언어에 자동 반영됨.
 // (i18n 문자열의 {ver}/{date} 토큰을 setLang 에서 치환)
 // ──────────────────────────────────────────────────────────────
-const APP_VERSION = '2.2.8';      // 시맨틱 버전 (vMAJOR.MINOR.PATCH)
-const APP_UPDATED = '2026-12-13'; // 최신 업데이트 날짜
+const APP_VERSION = '2.2.9';      // 시맨틱 버전 (vMAJOR.MINOR.PATCH)
+const APP_UPDATED = '2026-12-14'; // 최신 업데이트 날짜
 function fillTokens(s){ return s.replace(/\{ver\}/g, APP_VERSION).replace(/\{date\}/g, APP_UPDATED); }
 
 // ──────────────────────────────────────────────────────────────
@@ -832,6 +832,7 @@ function goTo(step) {
   pageEl.classList.remove('hidden');
   document.getElementById(`s${step}`).classList.add('active');
   if(pageEl.dataset.role==='preview') renderPlot();
+  revealStep(step);
   if(pageEl.dataset.role==='trial') {
     const genImg = document.querySelector('#prodGen img.prod-icon');
     const civImg = document.querySelector('#prodCivil img.prod-icon');
@@ -842,6 +843,21 @@ function goTo(step) {
       ? `<button class="btn btn-secondary" onclick="goTo(${step-1})" data-i18n="backBtn">← Back</button>
          <button class="btn btn-secondary" onclick="resetAll()" data-i18n="startOverBtn">🔄 Start Over</button>`
       : `<button class="btn btn-secondary" onclick="resetAll()" data-i18n="startOverBtn">🔄 Start Over</button>`;
+  }
+}
+
+// 좁은 화면(폰·태블릿) 대응: 단계 탭 바에서 현재 단계가 보이도록 가로 스크롤하고,
+// 이전 단계 하단의 "다음" 버튼을 눌러 페이지 중간에 남는 경우 본문 상단으로 올린다.
+function revealStep(step) {
+  const si = document.getElementById(`s${step}`);
+  const bar = si && si.parentElement;
+  if (bar && bar.scrollWidth > bar.clientWidth) {
+    const r = si.getBoundingClientRect(), br = bar.getBoundingClientRect();
+    bar.scrollLeft += (r.left - br.left) - (br.width - r.width) / 2;
+  }
+  if (window.matchMedia('(max-width:1100px)').matches && bar) {
+    const top = bar.getBoundingClientRect().top;
+    if (top < 0) window.scrollTo({ top: window.scrollY + top - 8, behavior: 'smooth' });
   }
 }
 

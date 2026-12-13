@@ -6,6 +6,28 @@
 [js/app.js](js/app.js)의 `APP_VERSION` / `APP_UPDATED` 상수 **한 곳**에서 관리합니다.
 버전을 올릴 때는 그 두 상수를 수정하고, 아래에 항목을 추가하세요.
 
+## v2.2.9 (2026-12-14)
+
+**한국어**
+- 모바일·태블릿(iPad) 화면 대응: 좁은 화면에서는 사이드바를 본문 아래로 옮기고, 입력칸·카드를 화면 폭에 맞게 재배치
+- iPad에서는 Advance 실시간 3D 미리보기를 본문 오른쪽에 고정
+- 폰에서 단계 이동 시 현재 단계 탭이 보이도록 자동 스크롤, iOS에서 입력칸 선택 시 화면이 확대되는 문제 수정
+
+**English**
+- Mobile and tablet (iPad) layout: on narrow screens the sidebars move below the main content, and inputs and cards fit the screen width
+- On iPad, the Advance live 3D preview stays pinned to the right of the main content
+- On phones, the current step tab scrolls into view when moving between steps, and iOS no longer zooms in when an input is tapped
+
+**繁體中文**
+- 支援手機與平板（iPad）畫面：窄螢幕時側邊欄移至主內容下方，輸入欄位與卡片依螢幕寬度重新排列
+- 在 iPad 上，Advance 即時 3D 預覽固定於主內容右側
+- 手機切換步驟時自動捲動至目前步驟分頁，並修正 iOS 點選輸入欄位時畫面放大的問題
+
+**简体中文**
+- 支持手机和平板（iPad）屏幕：窄屏时侧边栏移到主内容下方，输入框和卡片按屏幕宽度重新排列
+- 在 iPad 上，Advance 实时 3D 预览固定在主内容右侧
+- 手机切换步骤时自动滚动到当前步骤标签，并修复 iOS 点击输入框时页面放大的问题
+
 ## v2.2.8 (2026-12-13)
 
 **한국어**

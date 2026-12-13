@@ -10,13 +10,12 @@ const ADVANCE_SHAPE_IDS = ['soccer', 'girder', 'streetlight', 'pedbridge', 'bill
 
 function renderShapeGrid() {
   const grid = document.getElementById('shapeGrid');
-  grid.style.gridTemplateColumns = `repeat(${Math.min(ADVANCE_SHAPE_IDS.length, 3)}, 1fr)`;
   grid.innerHTML = ADVANCE_SHAPE_IDS.map(id => {
     const s = SHAPES[id];
     return `
       <div class="prod-card" id="shapeCard-${id}" onclick="selectShape('${id}')">
         <div class="prod-check">✓</div>
-        <div style="font-size:64px;margin-bottom:14px">${s.icon}</div>
+        <div class="shape-icon">${s.icon}</div>
         <div class="prod-name" data-i18n="${s.nameKey}"></div>
         <div class="prod-desc" data-i18n="${s.descKey}"></div>
       </div>`;
