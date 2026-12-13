@@ -24,7 +24,9 @@ if (!verMatch) {
 }
 const [, major, minor, patch] = verMatch;
 const newVersion = `${major}.${minor}.${Number(patch) + 1}`;
-const today = new Date().toISOString().slice(0, 10);
+// 로컬 날짜 기준 (toISOString은 UTC라 한국 오전 9시 이전 커밋이 전날로 찍힘)
+const now = new Date();
+const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
 src = src.replace(/const APP_VERSION = '[\d.]+';/, `const APP_VERSION = '${newVersion}';`);
 src = src.replace(/const APP_UPDATED = '[\d-]+';/, `const APP_UPDATED = '${today}';`);
